@@ -1,0 +1,193 @@
+<div class="page">
+  <!-- Page Header -->
+  <header class="page-header">
+    <div class="page-header__left">
+      <h2>Hello, john </h2>
+      
+    </div>
+    
+    <div class="page-header__right">
+      <button class="btn-refresh" aria-label="Refresh">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none"
+             viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+        </svg>
+        Refresh
+      </button>
+    </div>
+  </header>
+  <div class="stats-charts-grid">
+  <div class="chart-card">
+    <div class="card-header"><h3>Products by Type</h3></div>
+    <div class="chart-body"><canvas #productsChart></canvas></div>
+  </div>
+
+  <div class="chart-card">
+    <div class="card-header"><h3>Tasks by Status</h3></div>
+    <div class="chart-body"><canvas #tasksChart></canvas></div>
+  </div>
+
+  <div class="chart-card">
+    <div class="card-header"><h3>CRM Leads by Status</h3></div>
+    <div class="chart-body"><canvas #crmChart></canvas></div>
+  </div>
+</div>
+ 
+
+  <!-- ✅ CRM Leads received from user-workflows -->
+  @if (crmLeadsService.hasResults()) {
+    <div class="report-section">
+
+      <!-- Header -->
+      <div class="report-section-header">
+        <div class="report-section-title">
+          <span class="title-bar"></span>
+          CRM Leads — {{ crmLeadsService.workflowName() }}
+
+          <span style="font-size:.8rem;font-weight:400;color:var(--text-muted,#6b7280)">
+            ({{ crmLeadsService.leads().length }} results)
+          </span>
+        </div>
+
+        <!--button class="btn-close-report" (click)="crmLeadsService.clear()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+          Close
+        </button-->
+      </div>
+
+      <!-- Table -->
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Lead</th>
+              <th>Client</th>
+              <th>Company</th>
+              <th>Phone</th>
+              <th>Source</th>
+              <th>Score</th>
+              <th>Status</th>
+              <th>Created</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (lead of crmLeadsService.leads(); track lead.id ?? $index) {
+              <tr>
+
+                <!-- ID -->
+                <td>
+                  <span class="lead-id">#{{ lead.id }}</span>
+                </td>
+
+                <!-- Client -->
+                <td>
+                  <div class="customer-cell">
+                    <div class="lead-avatar {{ getAvatarClass($index) }}">
+                      {{ getInitials(lead) }}
+                    </div>
+
+                    <div>
+                      <div class="customer-name">
+                        {{ lead.prenom }} {{ lead.nom }}
+                      </div>
+
+                      <div class="customer-email">
+                        {{ lead.email }}
+                      </div>
+                    </div>
+                  </div>
+                </td>
+
+                <!-- Company -->
+                <td>{{ lead.entreprise || '—' }}</td>
+
+                <!-- Phone -->
+                <td>{{ lead.telephone || '—' }}</td>
+
+                <!-- Amount >
+                <td>
+                  <span class="amount-cell">
+                    {{ lead.montant ? (lead.montant | number:'1.2-2') + ' €' : '—' }}
+                  </span>
+                </td>
+
+                <--Tags / Product >
+                <td>
+                  @if (lead.produit) {
+                    <span class="crm-badge {{ getTagClass(lead.produit) }}">
+                      {{ lead.produit }}
+                    </span>
+                  } @else {
+                    <span>—</span>
+                  }
+                </td-->
+
+                <!-- Source -->
+                <td>
+                  @if (lead.source_lead) {
+                    <span class="crm-badge {{ getSourceClass(lead.source_lead) }}">
+                      {{ lead.source_lead }}
+                    </span>
+                  } @else {
+                    <span>—</span>
+                  }
+                </td>
+
+                <!-- Score -->
+                <td>
+                  <div class="score-cell">
+                    <div class="score-bar">
+                      <div
+                        class="score-fill {{ getScoreClass(lead.score) }}"
+                        [style.width.%]="lead.score ?? 0">
+                      </div>
+                    </div>
+
+                    <span class="score-val">
+                      {{ lead.score ?? '—' }}
+                    </span>
+                  </div>
+                </td>
+
+                <!-- Status -->
+                <td>
+                  @if (lead.statut) {
+                    <span class="crm-badge {{ getStatusClass(lead.statut) }}">
+                      {{ lead.statut }}
+                    </span>
+                  } @else {
+                    <span>—</span>
+                  }
+                </td>
+
+                <!-- Date -->
+                <td>
+                  <span class="date-cell">
+                    {{ lead.date_creation ? (lead.date_creation | date:'dd/MM/yyyy') : '—' }}
+                  </span>
+                </td>
+
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination info -->
+      <div class="crm-pagination">
+        <span class="pagination-info">
+          {{ crmLeadsService.leads().length }} leads in total
+        </span>
+      </div>
+
+    </div>
+  }
+
+  <app-chatbot-widget></app-chatbot-widget>
+</div>

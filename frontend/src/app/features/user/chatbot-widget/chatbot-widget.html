@@ -1,0 +1,42 @@
+<!-- chatbot-widget.html -->
+<div class="chatbot-launcher" (click)="toggle()">
+  💬
+</div>
+
+@if (isOpen) {
+  <div class="chatbot-panel">
+    <div class="chatbot-header">
+      <span>AutoEntreprise Assistant</span>
+      <button (click)="toggle()">✕</button>
+    </div>
+
+    <div class="chatbot-messages">
+      @for (m of messages; track $index) {
+        <div
+          class="msg"
+          [class.user]="m.role === 'user'"
+          [class.bot]="m.role === 'assistant'">
+          {{ m.content }}
+        </div>
+      }
+
+      @if (loading) {
+        <div class="msg bot typing">...</div>
+      }
+    </div>
+
+    <div class="chatbot-input">
+      <input
+        [(ngModel)]="userInput"
+        (keyup.enter)="send()"
+        placeholder="Ask your question..."
+        [disabled]="loading" />
+
+      <button
+        (click)="send()"
+        [disabled]="loading">
+        ➤
+      </button>
+    </div>
+  </div>
+}

@@ -1,0 +1,204 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h2>Dashboard</h2>
+      <p class="subtitle">Platform overview</p>
+    </div>
+    <button class="btn-refresh" (click)="load()">Refresh</button>
+  </div>
+
+  @if (loading) {
+    <div class="loading-grid">
+      @for (i of [1,2,3,4]; track i) {
+        <div class="stat-skeleton"></div>
+      }
+    </div>
+  } @else {
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon blue">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </div>
+        <div class="stat-info">
+          <span class="stat-label">Users</span>
+          <span class="stat-value">{{ stats.users }}</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon purple">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+        </div>
+        <div class="stat-info">
+          <span class="stat-label">Administrators</span>
+          <span class="stat-value">{{ stats.admins }}</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon green">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+          </svg>
+        </div>
+        <div class="stat-info">
+          <span class="stat-label">Total Workflows</span>
+          <span class="stat-value">{{ stats.workflows }}</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon teal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+          </svg>
+        </div>
+        <div class="stat-info">
+          <span class="stat-label">Active Workflows</span>
+          <span class="stat-value">{{ stats.activeWorkflows }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-card single">
+  <div class="card-header">
+    <h3>Leads by Status</h3>
+  </div>
+  <div class="chart-body">
+    <canvas #leadsStatusChart></canvas>
+  </div>
+</div>
+  }
+  <!-- CRM Leads section -->
+<div class="report-section crm-section">
+  <div class="report-section-header">
+    <div class="report-section-title">
+      <span class="title-bar"></span>
+      CRM Leads
+      @if (crmLeads.length > 0) {
+        <span style="font-size:.8rem;font-weight:400;color:#6b7280">
+          ({{ crmLeads.length }} results)
+        </span>
+      }
+    </div>
+    <button class="btn-close-report" (click)="loadCrmLeads()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2">
+        <polyline points="23 4 23 10 17 10"/>
+        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+      </svg>
+      Refresh
+    </button>
+  </div>
+
+  @if (crmLoading) {
+    <div class="loading-row">Loading leads...</div>
+  } @else if (crmError) {
+    <div class="empty-row">{{ crmError }}</div>
+  } @else if (crmLeads.length === 0) {
+    <div class="empty-row">No leads found.</div>
+  } @else {
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            
+            <th>Customer</th>
+            <th>Company</th>
+            <th>Phone</th>
+            <th>Source</th>
+            <th>Score</th>
+            <th>Status</th>
+            <th>Created</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (lead of crmLeads; track lead.id ?? $index) {
+            <tr>
+              <!--td><span class="lead-id">#{{ lead.id }}</span></td-->
+
+              <td>
+                <div class="customer-cell">
+                  <div class="lead-avatar {{ getAvatarClass($index) }}">
+                    {{ getInitials(lead) }}
+                  </div>
+                  <div>
+                    <div class="customer-name">{{ lead.prenom }} {{ lead.nom }}</div>
+                    <div class="customer-email">{{ lead.email }}</div>
+                  </div>
+                </div>
+              </td>
+
+              <td>{{ lead.entreprise || '—' }}</td>
+              <td>{{ lead.telephone || '—' }}</td>
+
+              
+
+              <td>
+                @if (lead.source_lead) {
+                  <span class="crm-badge {{ getSourceClass(lead.source_lead) }}">
+                    {{ lead.source_lead }}
+                  </span>
+                } @else { <span>—</span> }
+              </td>
+
+              <td>
+                <div class="score-cell">
+                  <div class="score-bar">
+                    <div class="score-fill {{ getScoreClass(lead.score) }}"
+                         [style.width.%]="lead.score ?? 0">
+                    </div>
+                  </div>
+                  <span class="score-val">{{ lead.score ?? '—' }}</span>
+                </div>
+              </td>
+
+              <td>
+                @if (lead.statut) {
+                  <span class="crm-badge {{ getStatusClass(lead.statut) }}">
+                    {{ lead.statut }}
+                  </span>
+                } @else { <span>—</span> }
+              </td>
+
+              <td>
+                <span class="date-cell">
+                  {{ lead.date_creation ? (lead.date_creation | date:'dd/MM/yyyy') : '—' }}
+                </span>
+              </td>
+              <td>
+                <button class="btn-icon" (click)="openAssignModal(lead)">📋 Assign task</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="crm-pagination">
+      <span class="pagination-info">{{ crmLeads.length }} leads total</span>
+    </div>
+  }
+</div>
+@if (showAssignModal) {
+  <app-assign-tache-modal
+    [leadId]="selectedLead.id"
+    [leadNom]="selectedLead.prenom + ' ' + selectedLead.nom"
+    [offreChoisie]="getOffre(selectedLead)"
+    (close)="showAssignModal = false"
+    (created)="onTacheCreated()">
+  </app-assign-tache-modal>
+}
+</div>

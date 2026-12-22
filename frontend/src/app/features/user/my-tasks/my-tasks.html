@@ -1,0 +1,54 @@
+<div class="page">
+  <div class="page-header">
+    <h2>My Tasks</h2>
+  </div>
+
+  @if (loading) {
+    <p>Loading...</p>
+  } @else if (taches.length === 0) {
+    <div class="empty">
+      <p>No tasks assigned at the moment.</p>
+    </div>
+  } @else {
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Description</th>
+            <th>Offer</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (t of taches; track t.id) {
+            <tr>
+              <td>{{ t.description }}</td>
+              <td>{{ t.offreReference || '—' }}</td>
+              <td>
+                <span class="badge {{ getStatutClass(t.statut) }}">
+                  {{ t.statut }}
+                </span>
+              </td>
+
+              <td>
+                @if (t.statut === 'creee') {
+                  <button (click)="updateStatut(t, 'en_cours')">
+                    Start
+                  </button>
+                }
+
+                @if (t.statut === 'en_cours') {
+                  <button (click)="updateStatut(t, 'fini')">
+                    Complete
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

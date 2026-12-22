@@ -1,0 +1,43 @@
+<div class="modal-overlay" (click)="cancel()">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <h3>Assign Task</h3>
+
+    @if (error) {
+      <div class="alert-error">{{ error }}</div>
+    }
+
+    <div class="form-row">
+      <label>Lead</label>
+      <input type="text" [value]="leadNom" disabled />
+    </div>
+
+    @if (offreChoisie) {
+      <div class="form-row">
+        <label>Selected Offer</label>
+        <input type="text" [value]="offreChoisie.nom" disabled />
+      </div>
+    }
+
+    <div class="form-row">
+      <label>Task Description *</label>
+      <textarea [(ngModel)]="description"></textarea>
+    </div>
+
+    <div class="form-row">
+      <label>Assign To *</label>
+      <select [(ngModel)]="selectedUserId">
+        <option [ngValue]="null">-- Select --</option>
+        @for (u of users; track u.id) {
+          <option [ngValue]="u.id">{{ u.nom || u.username || u.email }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn-secondary" (click)="cancel()">Cancel</button>
+      <button class="btn-primary" [disabled]="submitting" (click)="submit()">
+        {{ submitting ? 'Creating...' : 'Create Task' }}
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,70 @@
+<div class="auth-container">
+  <!-- Animated Background -->
+  <div class="animated-bg">
+    <div class="floating-shape shape-1"></div>
+    <div class="floating-shape shape-2"></div>
+    <div class="floating-shape shape-3"></div>
+    <div class="floating-shape shape-4"></div>
+    <div class="grid-overlay"></div>
+    <div class="gradient-overlay"></div>
+  </div>
+
+  <!-- Auth Card -->
+  <div class="auth-card">
+    <div class="card-top"></div>
+    
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path d="M12 2L2 7v10c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5z" stroke-width="2" fill="currentColor" opacity="0.3"/>
+          <path d="M10 14l-2-2m0 0l-2 2m2-2v4m4-6l2 2m0 0l2-2m-2 2v4" stroke-width="2"/>
+        </svg>
+      </div>
+      <h1>AutoEntreprise</h1>
+    </div>
+    
+    <p class="subtitle">Automate your business processes</p>
+    
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div class="field">
+        <label>Username</label>
+        <div class="input-box">
+          <input formControlName="username" 
+                 type="text" 
+                 placeholder="Enter your username">
+          <span class="input-icon">👤</span>
+        </div>
+        @if (form.get('username')?.invalid && form.get('username')?.touched) {
+          <span class="error">Username is required (min. 3 characters)</span>
+        }
+      </div>
+
+      <div class="field">
+        <label>Password</label>
+        <div class="input-box">
+          <input formControlName="password"
+                 [type]="showPassword ? 'text' : 'password'"
+                 placeholder="Enter your password">
+          <button type="button" class="toggle-pw" (click)="showPassword = !showPassword">
+            {{ showPassword ? '🔓' : '🔒' }}
+          </button>
+        </div>
+        @if (form.get('password')?.invalid && form.get('password')?.touched) {
+          <span class="error">Password is required (min. 6 characters)</span>
+        }
+      </div>
+
+      <button type="submit" class="btn-primary" [disabled]="loading">
+        @if (loading) {
+          <span class="spinner"></span>
+        } @else {
+          Log In
+        }
+      </button>
+    </form>
+
+    <p class="switch-link">
+      Don't have an account? <a routerLink="/signup">Sign Up</a>
+    </p>
+  </div>
+</div>

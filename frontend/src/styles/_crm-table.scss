@@ -1,0 +1,273 @@
+// ── CRM Leads Section ─────────────────────────────────────────────────── //
+// Fichier partagé — importer dans dashboard.scss et user-dashboard.scss    //
+// @use './crm-table' ou @import './crm-table'                              //
+
+.report-section {
+  margin-top: 2rem;
+  background: var(--card-bg, #fff);
+  border-radius: 12px;
+  border: 1px solid var(--border, #e5e7eb);
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+
+.report-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border, #e5e7eb);
+  background: var(--surface, #fafafa);
+}
+
+.report-section-title {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  font-size: .95rem;
+  font-weight: 600;
+  color: var(--text, #111827);
+}
+
+.title-bar {
+  display: inline-block;
+  width: 3px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--primary, #6366f1);
+}
+
+.btn-close-report {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .35rem .75rem;
+  font-size: .8rem;
+  font-weight: 500;
+  color: var(--text-muted, #6b7280);
+  background: transparent;
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all .15s;
+
+  &:hover {
+    background: var(--danger-bg, #fef2f2);
+    color: var(--danger, #ef4444);
+    border-color: var(--danger, #ef4444);
+  }
+}
+
+// ── Table scroll wrapper ─────────────────────────────────────────────────
+
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+// ── Table ────────────────────────────────────────────────────────────────
+
+.table-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .85rem;
+  white-space: nowrap;
+}
+
+.table-scroll thead tr {
+  background: var(--surface, #f9fafb);
+  border-bottom: 1px solid var(--border, #e5e7eb);
+}
+
+.table-scroll thead th {
+  padding: .7rem 1rem;
+  text-align: left;
+  font-size: .75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--text-muted, #6b7280);
+  white-space: nowrap;
+
+  &:first-child { padding-left: 1.25rem; }
+  &:last-child  { padding-right: 1.25rem; }
+}
+
+.table-scroll tbody tr {
+  border-bottom: 1px solid var(--border, #f3f4f6);
+  transition: background .12s;
+
+  &:last-child { border-bottom: none; }
+  &:hover { background: var(--surface, #f9fafb); }
+}
+
+.table-scroll tbody td {
+  padding: .75rem 1rem;
+  color: var(--text, #374151);
+  vertical-align: middle;
+
+  &:first-child { padding-left: 1.25rem; }
+  &:last-child  { padding-right: 1.25rem; }
+}
+
+// ── Lead ID ──────────────────────────────────────────────────────────────
+
+.lead-id {
+  font-weight: 600;
+  color: var(--primary, #6366f1);
+  font-size: .82rem;
+}
+
+// ── Customer cell ────────────────────────────────────────────────────────
+
+.customer-cell {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+}
+
+.lead-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .75rem;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+  background: var(--primary, #6366f1);
+
+  &.av-green  { background: #10b981; }
+  &.av-orange { background: #f59e0b; }
+  &.av-red    { background: #ef4444; }
+  &.av-blue   { background: #3b82f6; }
+  &.av-purple { background: #8b5cf6; }
+  &.av-pink   { background: #ec4899; }
+  &.av-teal   { background: #14b8a6; }
+}
+
+.customer-name {
+  font-weight: 500;
+  color: var(--text, #111827);
+  line-height: 1.3;
+}
+
+.customer-email {
+  font-size: .78rem;
+  color: var(--text-muted, #9ca3af);
+  margin-top: 1px;
+}
+
+// ── Badges ───────────────────────────────────────────────────────────────
+
+.crm-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: .2rem .6rem;
+  border-radius: 20px;
+  font-size: .75rem;
+  font-weight: 600;
+  white-space: nowrap;
+
+  &.badge-prospect    { background: #eff6ff; color: #3b82f6; }
+  &.badge-qualifie    { background: #f0fdf4; color: #16a34a; }
+  &.badge-converti    { background: #faf5ff; color: #9333ea; }
+  &.badge-perdu       { background: #fef2f2; color: #ef4444; }
+  &.badge-working     { background: #fff7ed; color: #ea580c; }
+
+  &.tag-important     { background: #fef2f2; color: #ef4444; }
+  &.tag-follow-up     { background: #fff7ed; color: #f59e0b; }
+  &.tag-renew         { background: #eff6ff; color: #3b82f6; }
+  &.tag-onboarding    { background: #f0fdf4; color: #16a34a; }
+  &.tag-default       { background: var(--surface, #f3f4f6); color: var(--text-muted, #6b7280); }
+
+  &.source-web        { background: #eff6ff; color: #3b82f6; }
+  &.source-facebook   { background: #eff6ff; color: #1d4ed8; }
+  &.source-linkedin   { background: #ecfeff; color: #0284c7; }
+  &.source-default    { background: var(--surface, #f3f4f6); color: var(--text-muted, #6b7280); }
+
+  &.prio-haute        { background: #fef2f2; color: #ef4444; }
+  &.prio-normale      { background: #f0fdf4; color: #16a34a; }
+  &.prio-basse        { background: var(--surface, #f3f4f6); color: var(--text-muted, #6b7280); }
+}
+
+// ── Score bar ────────────────────────────────────────────────────────────
+
+.score-cell {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-width: 80px;
+}
+
+.score-bar {
+  flex: 1;
+  height: 5px;
+  background: var(--border, #e5e7eb);
+  border-radius: 99px;
+  overflow: hidden;
+
+  .score-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: var(--primary, #6366f1);
+
+    &.fill-high   { background: #10b981; }
+    &.fill-medium { background: #f59e0b; }
+    &.fill-low    { background: #ef4444; }
+  }
+}
+
+.score-val {
+  font-size: .78rem;
+  font-weight: 600;
+  color: var(--text-muted, #6b7280);
+  min-width: 26px;
+  text-align: right;
+}
+
+// ── Montant ──────────────────────────────────────────────────────────────
+
+.amount-cell {
+  font-weight: 600;
+  color: var(--text, #111827);
+  font-variant-numeric: tabular-nums;
+}
+
+// ── Date ─────────────────────────────────────────────────────────────────
+
+.date-cell {
+  font-size: .82rem;
+  color: var(--text-muted, #6b7280);
+}
+
+// ── Pagination ───────────────────────────────────────────────────────────
+
+.crm-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .75rem 1.25rem;
+  border-top: 1px solid var(--border, #e5e7eb);
+  background: var(--surface, #fafafa);
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.pagination-info {
+  font-size: .82rem;
+  color: var(--text-muted, #6b7280);
+}
+
+// ── Empty / loading ──────────────────────────────────────────────────────
+
+.empty-row,
+.loading-row {
+  padding: 2.5rem 1.25rem;
+  text-align: center;
+  font-size: .9rem;
+  color: var(--text-muted, #9ca3af);
+}

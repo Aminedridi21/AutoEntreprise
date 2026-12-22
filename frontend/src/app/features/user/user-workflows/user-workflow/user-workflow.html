@@ -1,0 +1,452 @@
+<div class="page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h2>My Workflows</h2>
+      <p class="subtitle">
+        {{ getActiveWorkflows() }} active in {{ workflows.length }} total
+      </p>
+    </div>
+    <button class="btn-refresh" (click)="load()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2">
+        <polyline points="23 4 23 10 17 10"/>
+        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+      </svg>
+      Refresh
+    </button>
+  </div>
+
+  <!-- Search bar + filters -->
+  @if (!loading && workflows.length > 0) {
+    <div class="toolbar">
+      <div class="search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text"
+               placeholder="Search for Workflow..."
+               (input)="onSearch($event)">
+      </div>
+      <div class="filters">
+        <button class="filter-btn" [class.active]="filterType === 'ALL'" (click)="setFilter('ALL')">All</button>
+        <button class="filter-btn" [class.active]="filterType === 'N8N'" (click)="setFilter('N8N')">N8n</button>
+        <button class="filter-btn" [class.active]="filterType === 'ODOO'" (click)="setFilter('ODOO')">Odoo</button>
+        <button class="filter-btn" [class.active]="filterType === 'BOTH'" (click)="setFilter('BOTH')">Both</button>
+      </div>
+    </div>
+  }
+
+  <!-- Loading skeleton -->
+  @if (loading) {
+    <div class="grid">
+      @for (i of [1,2,3,4,5,6]; track i) {
+        <div class="card-skeleton"></div>
+      }
+    </div>
+
+  } @else if (workflows.length === 0) {
+    <div class="empty">
+      <div class="empty-icon">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+        </svg>
+      </div>
+      <p>No workflow available</p>
+      <span>Contact an administrator to obtain access.</span>
+    </div>
+
+  } @else if (filteredWorkflows.length === 0) {
+    <div class="empty">
+      <div class="empty-icon">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+      </div>
+      <p>No results found</p>
+      <span>Try a different search term or filter.</span>
+    </div>
+
+  } @else {
+    <div class="grid">
+      @for (wf of filteredWorkflows; track wf.id) {
+        <div class="wf-card" [class.executing]="isExecuting(wf)">
+          <div class="wf-top">
+            <div class="wf-icon" [class]="getTypeClass(wf)">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+              </svg>
+            </div>
+            <div class="wf-badges">
+              <span class="badge-type">{{ wf.type }}</span>
+              @if (wf.active) {
+                <span class="badge-active">Active</span>
+              } @else {
+                <span class="badge-inactive">Inactive</span>
+              }
+            </div>
+          </div>
+
+          <div class="wf-content">
+            <h3 class="wf-name">{{ wf.name }}</h3>
+            <p class="wf-desc">{{ wf.description || 'No description' }}</p>
+          </div>
+
+          <div class="wf-footer">
+            @if (wf.n8nWebhookUrl) {
+              <div class="wf-url">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                </svg>
+                <span>{{ wf.n8nWebhookUrl }}</span>
+              </div>
+            }
+            <button class="btn-execute"
+                    [class.loading]="isExecuting(wf)"
+                    [disabled]="!wf.active || executing !== null"
+                    (click)="execute(wf)">
+              @if (isExecuting(wf)) {
+                <span class="btn-spinner"></span>
+                Execution..
+              } @else {
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="5 3 19 12 5 21 5 3"/>
+                </svg>
+                Run 
+              }
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  
+
+  <!-- ✅ Modal CRM — overlay + formulaire avec [(ngModel)] -->
+  @if (showCrmForm) {
+    <div class="crm-overlay" (click)="onBackdropClick($event)">
+      <div class="crm-modal" role="dialog" aria-modal="true" aria-labelledby="crm-modal-title">
+
+        <!-- Header -->
+        <div class="crm-modal-header">
+          <div class="crm-modal-title-group">
+            <div class="crm-modal-icon">📋</div>
+            <div>
+              <h3 id="crm-modal-title">New CRM Lead</h3>
+              <p class="crm-modal-sub">
+                {{ selectedWorkflow?.name }} · POST webhook n8n
+              </p>
+            </div>
+          </div>
+          <button class="crm-btn-close" (click)="closeCrmForm()" aria-label="Close">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Form body -->
+        <div class="crm-modal-body">
+          <form (ngSubmit)="submitCrm()" #crmNgForm="ngForm" novalidate>
+
+            <!-- Identity -->
+            <div class="crm-section-label">Identity</div>
+            <div class="crm-form-row">
+              <div class="crm-field">
+                <label for="crm-nom">FirstName <span class="crm-req">*</span></label>
+                <input id="crm-nom"
+                       type="text"
+                       name="nom"
+                       [(ngModel)]="crmFormData.nom"
+                       required
+                       placeholder="Dridi"
+                       [class.crm-invalid]="crmSubmitted && !crmFormData.nom">
+                @if (crmSubmitted && !crmFormData.nom) {
+                  <span class="crm-error-msg">Required field</span>
+                }
+              </div>
+              <div class="crm-field">
+                <label for="crm-prenom">last Name <span class="crm-req">*</span></label>
+                <input id="crm-prenom"
+                       type="text"
+                       name="prenom"
+                       [(ngModel)]="crmFormData.prenom"
+                       required
+                       placeholder="Yassine"
+                       [class.crm-invalid]="crmSubmitted && !crmFormData.prenom">
+                @if (crmSubmitted && !crmFormData.prenom) {
+                  <span class="crm-error-msg">field required</span>
+                }
+              </div>
+            </div>
+
+            <div class="crm-form-row">
+              <div class="crm-field">
+                <label for="crm-email">Email <span class="crm-req">*</span></label>
+                <input id="crm-email"
+                       type="email"
+                       name="email"
+                       [(ngModel)]="crmFormData.email"
+                       required
+                       placeholder="yassine@gmail.com"
+                       [class.crm-invalid]="crmSubmitted && !crmFormData.email">
+                @if (crmSubmitted && !crmFormData.email) {
+                  <span class="crm-error-msg">Required field</span>
+                }
+              </div>
+              <div class="crm-field">
+                <label for="crm-tel">Phone</label>
+                <input id="crm-tel"
+                       type="text"
+                       name="telephone"
+                       [(ngModel)]="crmFormData.telephone"
+                       placeholder="12345679">
+              </div>
+            </div>
+
+            <!-- Company -->
+            <div class="crm-section-label">Company</div>
+            <div class="crm-form-row">
+              <div class="crm-field">
+                <label for="crm-ent">Company</label>
+                <input id="crm-ent"
+                       type="text"
+                       name="entreprise"
+                       [(ngModel)]="crmFormData.entreprise"
+                       placeholder="test2">
+              </div>
+              <div class="crm-field">
+                <label for="crm-loc">Location</label>
+                <input id="crm-loc"
+                       type="text"
+                       name="localisation"
+                       [(ngModel)]="crmFormData.localisation"
+                       placeholder="Tunisia">
+              </div>
+            </div>
+
+            <!-- Need Description -->
+<div class="crm-section-label">Need Description</div>
+<div class="crm-field crm-field--full">
+  <label for="crm-description">
+    Describe your need <span class="crm-req">*</span>
+  </label>
+  <textarea id="crm-description"
+            name="description"
+            [(ngModel)]="crmFormData.description"
+            required
+            rows="5"
+            placeholder="Explain your needs in detail: your team, your objectives, the desired features..."
+            [class.crm-invalid]="crmSubmitted && !crmFormData.description">
+  </textarea>
+  @if (crmSubmitted && !crmFormData.description) {
+    <span class="crm-error-msg">Please describe your need</span>
+  }
+  <span class="crm-char-count">
+    {{ crmFormData.description.length }} / 1000
+  </span>
+</div>
+
+            <!-- Actions -->
+            <div class="crm-form-actions">
+              <button type="button" class="crm-btn-cancel" (click)="closeCrmForm()">
+                Cancel
+              </button>
+              <button type="submit" class="crm-btn-submit" [disabled]="crmSubmitting">
+                @if (crmSubmitting) {
+                  <span class="btn-spinner"></span>
+                  Sending...
+                } @else {
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2">
+                    <polygon points="5 3 19 12 5 21 5 3"/>
+                  </svg>
+                  Send to webhook
+                }
+              </button>
+            </div>
+
+          </form>
+        </div>
+
+      </div>
+    </div>
+  }
+  <!-- ✅ Add this block to user-workflow.html
+     after the @if (showCrmForm) { ... } block  -->
+
+@if (showLeaveForm) {
+  <div class="crm-overlay" (click)="onLeaveBackdropClick($event)">
+    <div class="crm-modal" role="dialog" aria-modal="true" aria-labelledby="leave-modal-title">
+
+      <!-- Header -->
+      <div class="crm-modal-header">
+        <div class="crm-modal-title-group">
+          <div class="crm-modal-icon">🏖️</div>
+          <div>
+            <h3 id="leave-modal-title">Leave Request</h3>
+            <p class="crm-modal-sub">
+              {{ selectedWorkflow?.name }} · n8n → PostgreSQL → Gmail
+            </p>
+          </div>
+        </div>
+        <button class="crm-btn-close" (click)="closeLeaveForm()" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="crm-modal-body">
+        <form (ngSubmit)="submitLeave()" novalidate>
+
+          <!-- Employee -->
+          <div class="crm-section-label">Employee</div>
+          <div class="crm-form-row">
+
+            <!-- ✅ employee_id — used in the INSERT and Odoo queries -->
+            <div class="crm-field">
+              <label for="leave-emp-id">
+                ID Employee <span class="crm-req">*</span>
+              </label>
+              <input id="leave-emp-id"
+                     type="number"
+                     name="employee_id"
+                     [(ngModel)]="leaveFormData.employee_id"
+                     required
+                     placeholder="42"
+                     [class.crm-invalid]="leaveSubmitted && !leaveFormData.employee_id">
+              @if (leaveSubmitted && !leaveFormData.employee_id) {
+                <span class="crm-error-msg">Required field</span>
+              }
+              <span class="crm-hint">ID dans la table employees / Odoo hr.employee</span>
+            </div>
+            <div class="crm-field">
+  <label for="leave-type">Leave Type <span class="crm-req">*</span></label>
+  <select id="leave-type"
+          name="holiday_status_id"
+          [(ngModel)]="leaveFormData.holiday_status_id">
+    <option [value]="5">Vacation</option>
+    <option [value]="3">Sick Time Off</option>
+  </select>
+</div>
+            <!-- Number of days calculated automatically -->
+            <div class="crm-field">
+              <label>Number of days</label>
+              <div class="leave-days-display">
+                <strong>{{ leaveFormData.days || 0 }}</strong>
+                <span>working day(s)</span>
+              </div>
+              <span class="crm-hint">Automatically calculated based on dates</span>
+            </div>
+
+          </div>
+
+          <!-- Dates -->
+          <div class="crm-section-label">Leave Period</div>
+          <div class="crm-form-row">
+
+            <!-- ✅ start_date — used in INSERT INTO leave_requests -->
+            <div class="crm-field">
+              <label for="leave-start">
+                Start Date <span class="crm-req">*</span>
+              </label>
+              <input id="leave-start"
+                     type="date"
+                     name="start_date"
+                     [(ngModel)]="leaveFormData.start_date"
+                     required
+                     [min]="today"
+                     (change)="recalcDays()"
+                     [class.crm-invalid]="leaveSubmitted && !leaveFormData.start_date">
+              @if (leaveSubmitted && !leaveFormData.start_date) {
+                <span class="crm-error-msg">Required field</span>
+              }
+            </div>
+
+            <!-- ✅ end_date — used in INSERT INTO leave_requests -->
+            <div class="crm-field">
+              <label for="leave-end">
+                End Date <span class="crm-req">*</span>
+              </label>
+              <input id="leave-end"
+                     type="date"
+                     name="end_date"
+                     [(ngModel)]="leaveFormData.end_date"
+                     required
+                     [min]="leaveFormData.start_date || today"
+                     (change)="recalcDays()"
+                     [class.crm-invalid]="leaveSubmitted && !leaveFormData.end_date">
+              @if (leaveSubmitted && !leaveFormData.end_date) {
+                <span class="crm-error-msg">Required field</span>
+              }
+            </div>
+
+          </div>
+
+          <!-- Calculated days badge -->
+          @if (leaveFormData.start_date && leaveFormData.end_date && leaveFormData.days > 0) {
+            <div class="leave-days-badge">
+              📅 <strong>{{ leaveFormData.days }} day(s)</strong>
+              from {{ leaveFormData.start_date }} to {{ leaveFormData.end_date }}
+              — this balance will be checked automatically by n8n
+            </div>
+          }
+
+          <!-- Days error -->
+          @if (leaveSubmitted && leaveFormData.days <= 0) {
+            <div class="crm-error-msg" style="margin-bottom: 10px;">
+              ⚠ Invalid dates — the end date must be after the start date
+            </div>
+          }
+
+          <!-- Actions -->
+          <div class="crm-form-actions">
+            <button type="button" class="crm-btn-cancel" (click)="closeLeaveForm()">
+              Cancel
+            </button>
+            <button type="button"
+                    class="crm-btn-cancel"
+                    style="font-size:11px; color: #6b7280;"
+                    (click)="toggleLeavePreview()">
+              {{ showLeavePreview ? 'Hide' : 'View' }} payload
+            </button>
+            <button type="submit" class="crm-btn-submit" [disabled]="leaveSubmitting">
+              @if (leaveSubmitting) {
+                <span class="btn-spinner"></span>
+                Sending...
+              } @else {
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2">
+                  <polygon points="5 3 19 12 5 21 5 3"/>
+                </svg>
+                Submit Request
+              }
+            </button>
+          </div>
+
+          <!-- Debug payload -->
+          @if (showLeavePreview) {
+            <div class="leave-payload-preview">
+              <div class="payload-label">Payload sent to the n8n webhook POST /request-leave</div>
+              <pre>{{ leaveFormData | json }}</pre>
+            </div>
+          }
+
+        </form>
+      </div>
+
+    </div>
+  </div>
+}
+</div>

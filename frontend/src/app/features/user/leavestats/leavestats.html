@@ -1,0 +1,175 @@
+<!-- leave-stats.component.html -->
+
+<section class="ls-shell" aria-label="Leave management dashboard">
+
+  <!-- ── LOADING ─────────────────────────────────────────────────── -->
+  <div *ngIf="loading" class="ls-state">
+    <span class="ls-spinner" aria-hidden="true"></span>
+    <p>Loading statistics…</p>
+  </div>
+
+  <!-- ── ERROR ──────────────────────────────────────────────────── -->
+  <div *ngIf="error && !loading" class="ls-state ls-state--error">
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none"
+         viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+            d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+    </svg>
+    <p>{{ error }}</p>
+    <button class="ls-btn" (click)="load()">Retry</button>
+  </div>
+
+  <!-- ── DATA ───────────────────────────────────────────────────── -->
+  <ng-container *ngIf="stats && !loading">
+
+    <!-- Header -->
+    <header class="ls-header">
+      <div class="ls-header__left">
+        <span class="ls-badge">HR</span>
+        <div>
+          <h1>Leave &amp; Absences</h1>
+          <p class="ls-meta">Generated {{ formatDate(stats.generated_at) }}</p>
+        </div>
+      </div>
+      <button class="ls-btn ls-btn--icon" (click)="load()" aria-label="Refresh">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none"
+             viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+        </svg>
+        Refresh
+      </button>
+    </header>
+
+    <!-- KPI cards -->
+    <div class="ls-kpis" role="list">
+      <article class="ls-kpi" role="listitem">
+        <span class="ls-kpi__label">Total Requests</span>
+        <span class="ls-kpi__value">{{ stats.summary.total }}</span>
+      </article>
+      <article class="ls-kpi ls-kpi--approved" role="listitem">
+        <span class="ls-kpi__label">Approved</span>
+        <span class="ls-kpi__value">{{ stats.summary.approved }}</span>
+        <span class="ls-kpi__sub">{{ approvalRate }}%</span>
+      </article>
+      <article class="ls-kpi ls-kpi--refused" role="listitem">
+        <span class="ls-kpi__label">Refused</span>
+        <span class="ls-kpi__value">{{ stats.summary.refused }}</span>
+      </article>
+      <article class="ls-kpi ls-kpi--pending" role="listitem">
+        <span class="ls-kpi__label">Pending</span>
+        <span class="ls-kpi__value">{{ stats.summary.pending }}</span>
+      </article>
+      <article class="ls-kpi ls-kpi--draft" role="listitem">
+        <span class="ls-kpi__label">Drafts</span>
+        <span class="ls-kpi__value">{{ stats.summary.draft }}</span>
+      </article>
+    </div>
+
+    <!-- By leave type -->
+    <section class="ls-section" aria-labelledby="ls-types-title">
+      <h2 id="ls-types-title" class="ls-section__title">By Leave Type</h2>
+
+      <div class="ls-types">
+        <article *ngFor="let key of leaveTypeKeys" class="ls-type-card">
+          <header class="ls-type-card__header">
+            <span class="ls-type-card__name">{{ key }}</span>
+            <span class="ls-type-card__days">
+              {{ stats.by_leave_type[key].days_used }} days used
+            </span>
+          </header>
+
+          <div class="ls-type-card__bars">
+            <!-- Approved -->
+            <div class="ls-bar-row">
+              <span class="ls-bar-row__label">Approved</span>
+              <div class="ls-bar-track">
+                <div class="ls-bar ls-bar--approved"
+                     [style.width]="getBarWidth(stats.by_leave_type[key].approved, stats.summary.total)"
+                     role="progressbar"
+                     [attr.aria-valuenow]="stats.by_leave_type[key].approved"
+                     aria-valuemin="0"
+                     [attr.aria-valuemax]="stats.summary.total">
+                </div>
+              </div>
+              <span class="ls-bar-row__count">{{ stats.by_leave_type[key].approved }}</span>
+            </div>
+            <!-- Refused -->
+            <div class="ls-bar-row">
+              <span class="ls-bar-row__label">Refused</span>
+              <div class="ls-bar-track">
+                <div class="ls-bar ls-bar--refused"
+                     [style.width]="getBarWidth(stats.by_leave_type[key].refused, stats.summary.total)"
+                     role="progressbar"
+                     [attr.aria-valuenow]="stats.by_leave_type[key].refused"
+                     aria-valuemin="0"
+                     [attr.aria-valuemax]="stats.summary.total">
+                </div>
+              </div>
+              <span class="ls-bar-row__count">{{ stats.by_leave_type[key].refused }}</span>
+            </div>
+            <!-- Pending -->
+            <div class="ls-bar-row">
+              <span class="ls-bar-row__label">Pending</span>
+              <div class="ls-bar-track">
+                <div class="ls-bar ls-bar--pending"
+                     [style.width]="getBarWidth(stats.by_leave_type[key].pending, stats.summary.total)"
+                     role="progressbar"
+                     [attr.aria-valuenow]="stats.by_leave_type[key].pending"
+                     aria-valuemin="0"
+                     [attr.aria-valuemax]="stats.summary.total">
+                </div>
+              </div>
+              <span class="ls-bar-row__count">{{ stats.by_leave_type[key].pending }}</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Balances -->
+    <section class="ls-section" aria-labelledby="ls-balances-title">
+      <h2 id="ls-balances-title" class="ls-section__title">Employee Balances</h2>
+
+      <div class="ls-balances">
+        <article *ngFor="let b of stats.balances" class="ls-balance-card">
+          <!-- Avatar -->
+          <div class="ls-avatar" aria-hidden="true">
+            {{ b.employee.charAt(0).toUpperCase() }}
+          </div>
+          <div class="ls-balance-card__info">
+            <span class="ls-balance-card__name">{{ b.employee }}</span>
+            <span class="ls-balance-card__type">{{ b.leave_type }}</span>
+          </div>
+
+          <!-- Progress ring (CSS only) -->
+          <div class="ls-ring-wrap" aria-hidden="true">
+            <svg class="ls-ring" viewBox="0 0 36 36">
+              <circle class="ls-ring__bg" cx="18" cy="18" r="15.9" fill="none" stroke-width="3"/>
+              <circle class="ls-ring__fill" cx="18" cy="18" r="15.9" fill="none" stroke-width="3"
+                      [attr.stroke-dasharray]="getUsagePercent(b.used, b.allocated) + ' 100'"
+                      stroke-dashoffset="25"/>
+            </svg>
+            <span class="ls-ring__pct">{{ getUsagePercent(b.used, b.allocated) }}%</span>
+          </div>
+
+          <div class="ls-balance-card__nums">
+            <div class="ls-num-row">
+              <span class="ls-num-row__label">Allocated</span>
+              <span class="ls-num-row__val">{{ b.allocated }} d</span>
+            </div>
+            <div class="ls-num-row">
+              <span class="ls-num-row__label">Used</span>
+              <span class="ls-num-row__val ls-num-row__val--used">{{ b.used }} d</span>
+            </div>
+            <div class="ls-num-row ls-num-row--remaining">
+              <span class="ls-num-row__label">Remaining</span>
+              <span class="ls-num-row__val ls-num-row__val--remaining">{{ b.remaining }} d</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+  </ng-container>
+</section>

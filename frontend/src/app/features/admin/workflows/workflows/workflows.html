@@ -1,0 +1,107 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h2>Workflows</h2>
+      <span class="count">{{ workflows.length }}</span>
+    </div>
+    <button class="btn-primary" (click)="openCreate()">+ New Workflow</button>
+  </div>
+
+  @if (loading) {
+    <div class="loading">Loading...</div>
+  } @else if (workflows.length === 0) {
+    <div class="empty">
+      <p>No workflows created.</p>
+      <button class="btn-primary" (click)="openCreate()">Create the first one</button>
+    </div>
+  } @else {
+    <div class="wf-grid">
+      @for (wf of workflows; track wf.id) {
+        <div class="wf-card">
+          <div class="wf-top">
+            <div class="wf-icon" [class]="wf.type.toLowerCase()">
+              {{ wf.type[0] }}
+            </div>
+            <div class="wf-info">
+              <div class="wf-name">{{ wf.name }}</div>
+              <div class="wf-desc">{{ wf.description || 'No description' }}</div>
+            </div>
+            <span class="status-dot" [class.active]="wf.active"
+                  [title]="wf.active ? 'Active' : 'Inactive'"></span>
+          </div>
+
+          <div class="wf-meta">
+            <span class="badge type">{{ wf.type }}</span>
+            @if (wf.n8nWebhookUrl) {
+              <span class="badge n8n">n8n</span>
+            }
+          </div>
+
+          @if (wf.n8nWebhookUrl) {
+            <div class="wf-url">
+              <span class="url-label">Webhook:</span>
+              <span class="url-val">{{ wf.n8nWebhookUrl }}</span>
+            </div>
+          }
+
+          <div class="wf-actions">
+            <button class="btn-sm" (click)="openEdit(wf)">Edit</button>
+            <button class="btn-sm danger" (click)="delete(wf)">Delete</button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
+
+@if (showModal) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>{{ editingId ? 'Edit' : 'New' }} Workflow</h3>
+        <button class="close-btn" (click)="closeModal()">✕</button>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="save()">
+        <div class="field">
+          <label>Name *</label>
+          <input formControlName="name" type="text" placeholder="Workflow name">
+        </div>
+
+        <div class="field">
+          <label>Description</label>
+          <textarea formControlName="description" rows="2"
+                    placeholder="Optional description"></textarea>
+        </div>
+
+        <div class="field">
+          <label>Type *</label>
+          <select formControlName="type">
+            <option value="N8N">n8n</option>
+            <option value="ODOO">Odoo</option>
+            <option value="BOTH">Both</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>n8n Webhook URL</label>
+          <input formControlName="n8nWebhookUrl" type="url"
+                 placeholder="http://localhost:5678/webhook/...">
+        </div>
+
+        <div class="field-check">
+          <input formControlName="active" type="checkbox" id="active">
+          <label for="active">Active workflow</label>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" (click)="closeModal()">Cancel</button>
+          <button type="submit" class="btn-primary"
+                  [disabled]="form.invalid">
+            {{ editingId ? 'Update' : 'Create' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

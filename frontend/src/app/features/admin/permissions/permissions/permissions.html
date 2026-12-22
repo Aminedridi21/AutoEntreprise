@@ -1,0 +1,63 @@
+<div class="page">
+  <div class="page-header">
+    <h2>Permission Management</h2>
+    <p class="subtitle">Control user access to workflows</p>
+  </div>
+
+  @if (loading) {
+    <div class="loading">Loading...</div>
+  } @else {
+    <div class="perm-layout">
+
+      <div class="wf-list">
+        <div class="list-header">Workflows</div>
+        @for (wf of workflows; track wf.id) {
+          <div class="wf-item"
+               [class.selected]="selectedWorkflow?.id === wf.id"
+               (click)="selectWorkflow(wf)">
+            <div class="wf-dot" [class.active]="wf.active"></div>
+            <div class="wf-item-info">
+              <div class="wf-item-name">{{ wf.name }}</div>
+              <div class="wf-item-type">{{ wf.type }}</div>
+            </div>
+            <span class="user-count">
+              {{ getAuthorizedCount(wf) }}
+            </span>
+          </div>
+        }
+      </div>
+
+      <div class="user-list">
+        @if (!selectedWorkflow) {
+          <div class="select-prompt">
+            <p>Select a workflow to manage access</p>
+          </div>
+        } @else {
+          <div class="list-header">
+            Access for: <strong>{{ selectedWorkflow.name }}</strong>
+          </div>
+          @for (user of users; track user.id) {
+            <div class="user-item">
+              <div class="user-cell">
+                <div class="avatar">
+                  {{ user.username[0].toUpperCase() }}
+                </div>
+                <div>
+                  <div class="uname">{{ user.username }}</div>
+                  <div class="uemail">{{ user.email }}</div>
+                </div>
+              </div>
+              <label class="toggle">
+                <input type="checkbox"
+                       [checked]="hasAccess(user)"
+                       (change)="toggleAccess(user)">
+                <span class="slider"></span>
+              </label>
+            </div>
+          }
+        }
+      </div>
+
+    </div>
+  }
+</div>

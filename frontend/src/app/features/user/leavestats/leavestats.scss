@@ -1,0 +1,650 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+/* ── Design Tokens ────────────────────────────────────────────────────── */
+$font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+$radius-sm: 8px;
+$radius-md: 12px;
+$radius-lg: 16px;
+
+/* Colors - Modern palette */
+$bg-primary:        #f0f4f8;
+$bg-secondary:      #f8fafc;
+$surface:           #ffffff;
+$border:            rgba(148, 163, 184, 0.2);
+$text-primary:      #1a1f2e;
+$text-secondary:    #6b7280;
+$text-muted:        #9ca3af;
+
+/* Status colors - with gradients */
+$approved:          #10b981;
+$approved-light:    #ecfdf5;
+$refused:           #ef4444;
+$refused-light:     #fef2f2;
+$pending:           #f59e0b;
+$pending-light:     #fffbeb;
+$draft:             #8b9cb6;
+$draft-light:       #f3f4f6;
+
+$info:              #3b82f6;
+$info-light:        #eff6ff;
+$info-dark:         #1d4ed8;
+
+/* ── Global ────────────────────────────────────────────────────────────── */
+.ls-shell {
+  font-family: $font;
+  background: linear-gradient(135deg, $bg-primary 0%, $bg-secondary 100%);
+  min-height: 100vh;
+  padding: 40px 24px;
+  color: $text-primary;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* ── States (Loading / Error) ──────────────────────────────────────────── */
+.ls-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 120px 40px;
+  color: $text-secondary;
+  font-size: 16px;
+  animation: fadeIn 0.4s ease;
+
+  p {
+    margin: 0;
+    font-weight: 500;
+  }
+
+  &--error {
+    color: $refused;
+
+    svg {
+      color: $refused;
+      animation: shake 0.5s ease;
+    }
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  75% { transform: translateX(8px); }
+}
+
+.ls-spinner {
+  display: block;
+  width: 32px;
+  height: 32px;
+  border: 3px solid $border;
+  border-top-color: $info;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── Header ────────────────────────────────────────────────────────────── */
+.ls-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 40px;
+  gap: 16px;
+  flex-wrap: wrap;
+
+  &__left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  h1 {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+    margin: 0;
+    color: $text-primary;
+    background: linear-gradient(135deg, $text-primary 0%, #374151 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+}
+
+.ls-meta {
+  font-size: 13px;
+  color: $text-muted;
+  margin: 4px 0 0;
+  font-weight: 500;
+}
+
+.ls-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: $radius-md;
+  background: linear-gradient(135deg, $info-light, #dbeafe);
+  color: $info;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.1);
+}
+
+/* ── Button ────────────────────────────────────────────────────────────── */
+.ls-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: $radius-md;
+  border: 1.5px solid $border;
+  background: $surface;
+  color: $text-secondary;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: $font;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(59, 130, 246, 0.1), transparent);
+    transition: left 0.5s;
+  }
+
+  svg {
+    flex-shrink: 0;
+    stroke-width: 2;
+  }
+
+  &:hover {
+    background: linear-gradient(135deg, $info, $info-dark);
+    color: #fff;
+    border-color: $info;
+    box-shadow: 0 8px 24px rgba(59, 130, 246, 0.3);
+    transform: translateY(-2px);
+
+    &::before {
+      left: 100%;
+    }
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+
+  &--icon {
+    padding: 10px 14px;
+  }
+}
+
+/* ── KPI Cards ────────────────────────────────────────────────────────── */
+.ls-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px;
+  margin-bottom: 40px;
+}
+
+.ls-kpi {
+  background: $surface;
+  border: 1.5px solid $border;
+  border-radius: $radius-md;
+  padding: 20px 18px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: $draft;
+    border-radius: 4px 0 0 4px;
+    transition: all 0.3s ease;
+  }
+
+  &:hover {
+    border-color: $info;
+    box-shadow: 0 12px 36px rgba(59, 130, 246, 0.1);
+    transform: translateY(-4px);
+  }
+
+  &--approved {
+    &::before { background: linear-gradient(180deg, $approved, #059669); }
+    &:hover { border-color: $approved; }
+  }
+
+  &--refused {
+    &::before { background: linear-gradient(180deg, $refused, #dc2626); }
+    &:hover { border-color: $refused; }
+  }
+
+  &--pending {
+    &::before { background: linear-gradient(180deg, $pending, #d97706); }
+    &:hover { border-color: $pending; }
+  }
+
+  &--draft {
+    &::before { background: linear-gradient(180deg, $draft, #6b7280); }
+    &:hover { border-color: $draft; }
+  }
+
+  &__label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: $text-muted;
+    margin-bottom: 8px;
+  }
+
+  &__value {
+    display: block;
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    line-height: 1;
+    color: $text-primary;
+  }
+
+  &__sub {
+    display: block;
+    font-size: 13px;
+    color: $approved;
+    margin-top: 6px;
+    font-weight: 700;
+  }
+}
+
+/* ── Section ───────────────────────────────────────────────────────────── */
+.ls-section {
+  margin-bottom: 40px;
+
+  &__title {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: $text-muted;
+    margin: 0 0 20px;
+    padding-left: 12px;
+    border-left: 4px solid $info;
+  }
+}
+
+/* ── Type Cards ────────────────────────────────────────────────────────── */
+.ls-types {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 20px;
+}
+
+.ls-type-card {
+  background: $surface;
+  border: 1.5px solid $border;
+  border-radius: $radius-md;
+  padding: 24px;
+  transition: all 0.3s ease;
+
+  &:hover {
+    border-color: $info;
+    box-shadow: 0 12px 36px rgba(59, 130, 246, 0.1);
+    transform: translateY(-4px);
+  }
+
+  &__header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    gap: 12px;
+  }
+
+  &__name {
+    font-size: 16px;
+    font-weight: 700;
+    color: $text-primary;
+  }
+
+  &__days {
+    font-size: 12px;
+    color: $text-muted;
+    background: linear-gradient(135deg, $info-light, #dbeafe);
+    color: $info;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  &__bars {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+}
+
+/* ── Bar Rows ──────────────────────────────────────────────────────────── */
+.ls-bar-row {
+  display: grid;
+  grid-template-columns: 80px 1fr 40px;
+  align-items: center;
+  gap: 12px;
+
+  &__label {
+    font-size: 12px;
+    font-weight: 600;
+    color: $text-secondary;
+    white-space: nowrap;
+  }
+
+  &__count {
+    font-size: 13px;
+    font-weight: 700;
+    color: $text-primary;
+    text-align: right;
+  }
+}
+
+.ls-bar-track {
+  height: 7px;
+  border-radius: 4px;
+  background: $border;
+  overflow: hidden;
+  position: relative;
+}
+
+.ls-bar {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  min-width: 2px;
+  position: relative;
+
+  &--approved {
+    background: linear-gradient(90deg, $approved, #059669);
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+  }
+
+  &--refused {
+    background: linear-gradient(90deg, $refused, #dc2626);
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+  }
+
+  &--pending {
+    background: linear-gradient(90deg, $pending, #d97706);
+    box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+  }
+}
+
+/* ── Balance Cards ────────────────────────────────────────────────────── */
+.ls-balances {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 20px;
+}
+
+.ls-balance-card {
+  background: $surface;
+  border: 1.5px solid $border;
+  border-radius: $radius-md;
+  padding: 24px;
+  display: grid;
+  grid-template-columns: 48px 1fr auto auto;
+  align-items: center;
+  gap: 16px;
+  transition: all 0.3s ease;
+
+  &:hover {
+    border-color: $info;
+    box-shadow: 0 12px 36px rgba(59, 130, 246, 0.1);
+    transform: translateY(-4px);
+  }
+
+  &__info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  &__name {
+    font-size: 15px;
+    font-weight: 700;
+    color: $text-primary;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__type {
+    font-size: 12px;
+    color: $text-muted;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 500;
+  }
+
+  &__nums {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+}
+
+/* ── Avatar ────────────────────────────────────────────────────────────── */
+.ls-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, $info, $info-dark);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 700;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+  animation: avatarPulse 3s ease-in-out infinite;
+}
+
+@keyframes avatarPulse {
+  0%, 100% {
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+  }
+  50% {
+    box-shadow: 0 4px 20px rgba(59, 130, 246, 0.5);
+  }
+}
+
+/* ── Ring (Usage percentage) ───────────────────────────────────────────── */
+.ls-ring-wrap {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+}
+
+.ls-ring {
+  width: 56px;
+  height: 56px;
+  transform: rotate(-90deg);
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.06));
+
+  &__bg {
+    stroke: $border;
+  }
+
+  &__fill {
+    stroke: linear-gradient(to bottom, $approved, #059669);
+    stroke-linecap: round;
+    transition: stroke-dasharray 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+}
+
+.ls-ring__pct {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: $text-primary;
+}
+
+/* ── Num Rows ──────────────────────────────────────────────────────────── */
+.ls-num-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  padding: 6px 0;
+
+  &__label {
+    color: $text-muted;
+    font-weight: 500;
+  }
+
+  &__val {
+    font-weight: 700;
+    color: $text-primary;
+
+    &--used {
+      color: $refused;
+    }
+
+    &--remaining {
+      color: $approved;
+    }
+  }
+
+  &--remaining {
+    padding-top: 10px;
+    margin-top: 6px;
+    border-top: 1px solid $border;
+    background: linear-gradient(135deg, $approved-light, transparent);
+    padding: 10px 8px 6px;
+    border-radius: 6px;
+    margin-left: -8px;
+    margin-right: -8px;
+    padding-left: 8px;
+    padding-right: 8px;
+
+    .ls-num-row__label {
+      color: $approved;
+    }
+  }
+}
+
+/* ── Responsive ────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .ls-shell {
+    padding: 24px 16px;
+  }
+
+  .ls-header {
+    flex-direction: column;
+    align-items: flex-start;
+
+    &__left {
+      flex-direction: column;
+    }
+  }
+
+  .ls-balance-card {
+    grid-template-columns: 48px 1fr;
+    grid-template-rows: auto auto;
+
+    .ls-ring-wrap {
+      grid-column: 1 / -1;
+      justify-self: center;
+      order: 2;
+    }
+
+    &__nums {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      gap: 20px;
+      flex-wrap: wrap;
+      order: 3;
+    }
+  }
+
+  .ls-kpis {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .ls-types {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .ls-shell {
+    padding: 16px 12px;
+  }
+
+  .ls-kpis {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .ls-kpi {
+    padding: 16px 14px;
+
+    &__value {
+      font-size: 24px;
+    }
+  }
+
+  .ls-balance-card {
+    padding: 16px;
+
+    &__info {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .ls-bar-row {
+    grid-template-columns: 60px 1fr 30px;
+    font-size: 12px;
+  }
+
+  .ls-num-row {
+    font-size: 12px;
+  }
+}

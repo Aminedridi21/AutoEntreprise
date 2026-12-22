@@ -1,0 +1,151 @@
+
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h2>Email Logs </h2>
+    </div>
+    <button class="btn-refresh" (click)="load()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2">
+        <polyline points="23 4 23 10 17 10"/>
+        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+      </svg>
+      Refresh
+    </button>
+  </div>
+
+  @if (loading) {
+    <div class="table-skeleton">
+      @for (i of [1,2,3,4,5]; track i) {
+        <div class="row-skeleton"></div>
+      }
+    </div>
+  } @else if (error) {
+    <div class="empty">
+      <div class="empty-icon error-icon">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="1.5">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+      </div>
+      <p>{{ error }}</p>
+      <span>Réessaie dans quelques instants.</span>
+    </div>
+  } @else if (!emailLogsService.hasResults()) {
+    <div class="empty">
+      <div class="empty-icon">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="1.5">
+          <path d="M4 4h16v16H4z" opacity="0"/>
+          <path d="M22 6l-10 7L2 6"/>
+          <path d="M2 6h20v12H2z"/>
+        </svg>
+      </div>
+      <p>Aucun email envoyé.</p>
+      <span>Les logs apparaîtront ici une fois des emails déclenchés.</span>
+    </div>
+  } @else {
+    <div class="report-section">
+
+      <div class="report-section-header">
+        <div class="report-section-title">
+          <span class="title-bar"></span>
+          Email Logs
+          <span class="count-pill">{{ emailLogsService.logs().length }} résultats</span>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th></th>
+              <th>Email</th>
+              <th>Client</th>
+              <th>Sujet</th>
+              <th>Offre</th>
+              <th>Statut</th>
+              <th>Envoyé</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (log of emailLogsService.logs(); track log.id; let i = $index) {
+              <tr class="main-row" (click)="toggleRow(log.id)" [class.expanded]="expandedRow === log.id">
+                <td class="expand-cell">
+                  <svg class="chevron" [class.rotated]="expandedRow === log.id"
+                    width="14" height="14" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2.5">
+                    <polyline points="9 18 15 12 9 6"/>
+                  </svg>
+                </td>
+
+                <td>
+                  <span class="log-id">#{{ log.id }}</span>
+                </td>
+
+                <td>
+                  <div class="customer-cell">
+                    <div class="log-avatar {{ getAvatarClass(i) }}">
+                      {{ getInitials(log.nom_client) }}
+                    </div>
+                    <div class="customer-name">{{ log.nom_client }}</div>
+                  </div>
+                </td>
+
+                <td>
+                  <span class="subject-cell">{{ truncate(log.subject, 45) }}</span>
+                </td>
+
+                <td>
+                  @if (log.offer_name) {
+                    <span class="offer-badge">{{ log.offer_name }}</span>
+                  } @else { <span>—</span> }
+                </td>
+
+                <td>
+                  <span class="crm-badge {{ getStatusClass(log.status) }}">
+                    {{ truncate(log.status, 20) }}
+                  </span>
+                </td>
+
+                <td>
+                  <span class="date-cell">
+                    {{ log.sent_at ? (log.sent_at | date:'dd/MM/yy HH:mm') : '—' }}
+                  </span>
+                </td>
+              </tr>
+
+              @if (expandedRow === log.id) {
+                <tr class="detail-row">
+                  <td colspan="7">
+                    <div class="detail-content">
+                      <div class="detail-block">
+                        <span class="detail-label">Corps du message</span>
+                        <p class="detail-text">{{ log.body || '—' }}</p>
+                      </div>
+                      <div class="detail-block">
+                        <span class="detail-label">Feedback</span>
+                        <p class="detail-text">{{ log.feedback || '—' }}</p>
+                      </div>
+                      <div class="detail-meta">
+                        <span><strong>Créé le :</strong> {{ log.created_at ? (log.created_at | date:'dd/MM/yyyy HH:mm') : '—' }}</span>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="crm-pagination">
+        <span class="pagination-info">
+          {{ emailLogsService.logs().length }} emails au total
+        </span>
+      </div>
+    </div>
+  }
+</div>

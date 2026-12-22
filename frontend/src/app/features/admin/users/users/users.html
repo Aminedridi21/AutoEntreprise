@@ -1,0 +1,128 @@
+<div class="page">
+  <div class="page-header">
+    <h2>User Management</h2>
+    <button class="btn-primary" (click)="openCreate()">+ New User</button>
+  </div>
+
+  @if (loading) {
+    <div class="loading">Loading...</div>
+  } @else if (users.length === 0) {
+    <div class="empty">
+      <div class="empty-icon">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="1.5">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+        </svg>
+      </div>
+      <p>No users found.</p>
+    </div>
+  } @else {
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (user of users; track user.id) {
+            <tr>
+              <td>
+                <div class="user-cell">
+                  <div class="avatar" [class.admin-av]="isAdmin(user)">
+                    {{ user.username[0].toUpperCase() }}
+                  </div>
+                  <div>
+                    <div class="uname">{{ user.username }}</div>
+                    <div class="uemail">{{ user.email }}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="muted">{{ user.email }}</td>
+              <td>
+                <span class="badge" [class.admin]="isAdmin(user)">
+                  {{ isAdmin(user) ? 'ADMIN' : 'USER' }}
+                </span>
+              </td>
+              <td>
+                <div class="status-cell">
+                  <span class="dot" [class.active]="user.enabled"></span>
+                  {{ user.enabled ? 'Active' : 'Inactive' }}
+                </div>
+              </td>
+              <td>
+                <div class="actions">
+                  <button class="btn-sm" (click)="openEdit(user)">
+                    Edit
+                  </button>
+                  <button class="btn-sm"
+                    (click)="changeRole(user, getRoleTarget(user))">
+                    {{ getRoleLabel(user) }}
+                  </button>
+                  <button class="btn-sm warn"
+                    (click)="toggleStatus(user)">
+                    {{ getStatusLabel(user) }}
+                  </button>
+                  <button class="btn-sm danger"
+                    (click)="deleteUser(user)">
+                    Delete
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
+
+@if (showModal) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>{{ editingId ? 'Edit' : 'New' }} User</h3>
+        <button class="close-btn" (click)="closeModal()">✕</button>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="save()">
+        <div class="field">
+          <label>Username *</label>
+          <input formControlName="username" type="text" placeholder="e.g. johndoe">
+        </div>
+
+        <div class="field">
+          <label>Email *</label>
+          <input formControlName="email" type="email" placeholder="e.g. john@email.com">
+        </div>
+
+        <div class="field">
+          <label>Password {{ editingId ? '(leave blank to keep current)' : '*' }}</label>
+          <input formControlName="password" type="password" placeholder="••••••••">
+        </div>
+
+        @if (!editingId) {
+          <div class="field">
+            <label>Role *</label>
+            <select formControlName="role">
+              <option value="ROLE_USER">User</option>
+              <option value="ROLE_ADMIN">Admin</option>
+            </select>
+          </div>
+        }
+
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" (click)="closeModal()">Cancel</button>
+          <button type="submit" class="btn-primary" [disabled]="form.invalid">
+            {{ editingId ? 'Update' : 'Create' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
